@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101c3a">
+<title>Le traîneau en panne</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#101c3a;color:#fdf4e3;font:19px/1.45 "Iowan Old Style",Palatino,Georgia,serif;-webkit-user-select:none;user-select:none}
+#scene,#neige{position:fixed;inset:0;width:100%;height:100%}
+#neige{pointer-events:none}
+.lieu{opacity:0;transition:opacity 1.6s}
+.lieu.ici{opacity:1}
+#traineau{transition:transform 2.6s cubic-bezier(.45,.05,.35,1);transform:translate(-300px,120px)}
+#flotte.vol{animation:vol 2.4s ease-in-out infinite}
+@keyframes vol{50%{transform:translateY(-10px)}}
+#ballon{opacity:0;transform:scale(.1);transition:transform 1.6s cubic-bezier(.3,1.5,.6,1),opacity .5s}
+#ballon.gonfle{opacity:1;transform:none}
+.lampe{fill:#3a4468;transition:fill .5s}
+.fete .lampe{fill:#ffd56b}
+#renne{transition:transform 1s}
+#renne.fatigue{transform:translateY(12px) rotate(7deg)}
+#objet{position:fixed;left:50%;top:32%;font-size:110px;line-height:1;transform:translate(-50%,-50%) scale(0);pointer-events:none}
+#objet.pose{animation:pose 1.5s ease-out}
+@keyframes pose{0%{transform:translate(-50%,-160%) scale(.4);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+#bas{position:fixed;left:0;right:0;bottom:0;padding:0 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#recit{max-width:760px;width:100%;background:#fdf4e3;color:#2a2036;border-radius:8px;padding:20px 24px;font-size:clamp(20px,2.9vw,29px);line-height:1.36;text-align:center;text-wrap:balance;transition:opacity .5s,transform .5s}
+#recit.cache{opacity:0;transform:translateY(20px)}
+#recit.rate{background:#ffe0b8}
+#plateau{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:560px;pointer-events:auto}
+#plateau button{padding:8px 2px;min-height:66px;font-size:14px;background:#23305a;color:#fdf4e3;border:1px solid #8f9ac4}
+#plateau b{display:block;font-size:26px;line-height:1.2;font-weight:400}
+button{font:inherit;font-weight:600;border:0;border-radius:7px;min-height:50px;padding:10px 20px;background:#b3262e;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd56b;outline-offset:2px}
+#coulisses{position:fixed;inset:0;overflow:auto;background:#101c3aee;padding:max(30px,env(safe-area-inset-top)) 22px 30px}
+#coulisses>div{max-width:480px;margin:auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:36px;line-height:1.1;margin:0}
+p{margin:0}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+details>div{display:flex;flex-direction:column;gap:12px}
+input{font:inherit;width:100%;min-height:50px;border:0;border-radius:7px;padding:8px 14px;background:#fdf4e3;color:#2a2036;-webkit-user-select:text;user-select:text}
+.lien{display:flex;align-items:center;gap:10px}.lien span{flex:1}
+.lien button{background:transparent;border:1px solid #ffffff77}
+.secret{position:fixed;width:80px;height:80px;top:0;background:transparent;border:0;opacity:0}
+#sortir{left:0}#secours{right:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#flotte.vol{animation:none}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 55 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c3a"/><stop offset=".62" stop-color="#3b4a7d"/><stop offset="1" stop-color="#8d86ad"/></linearGradient></defs>
+  <rect width="1000" height="800" fill="url(#ciel)"/>
+  <g id="etoiles" fill="#fff"></g>
+  <circle cx="600" cy="130" r="54" fill="#fff3cf"/>
+  <path d="M0 420Q160 320 330 400T640 380T1000 390V800H0Z" fill="#55618f"/>
+  <!-- Village -->
+  <g class="lieu ici" id="village">
+    <path d="M0 470Q250 420 500 455T1000 440V800H0Z" fill="#e8ebf7"/>
+    <g fill="#6d4350"><rect x="330" y="395" width="70" height="62"/><rect x="560" y="385" width="84" height="70"/><rect x="170" y="400" width="80" height="60"/><rect x="760" y="390" width="80" height="62"/></g>
+    <g fill="#fff"><path d="M318 400L365 356L412 400Z"/><path d="M546 390L602 336L658 390Z"/><path d="M158 405L210 360L262 405Z"/><path d="M748 395L800 350L852 395Z"/></g>
+    <g class="lampe"><rect x="346" y="414" width="16" height="18"/><rect x="372" y="414" width="16" height="18"/><rect x="576" y="406" width="18" height="20"/><rect x="608" y="406" width="18" height="20"/><rect x="198" y="418" width="18" height="18"/><rect x="790" y="410" width="18" height="18"/></g>
+    <path d="M462 462L492 370L522 462Z" fill="#1f5a48"/><circle class="lampe" cx="492" cy="368" r="7"/><circle class="lampe" cx="485" cy="415" r="5"/><circle class="lampe" cx="502" cy="440" r="5"/>
+  </g>
+  <!-- Ardèche : arche de pierre -->
+  <g class="lieu" id="ardeche">
+    <path d="M0 330Q120 300 230 330Q400 280 560 318Q760 270 1000 330V800H0Z" fill="#a99a94"/>
+    <path d="M355 480Q370 345 500 342Q630 345 645 480Z" fill="#46558a"/>
+    <path d="M0 330Q120 300 230 330Q400 280 560 318Q760 270 1000 330V350Q760 292 560 338Q400 300 230 350Q120 322 0 350Z" fill="#fff"/>
+    <path d="M0 470Q300 440 500 462T1000 455V800H0Z" fill="#e8ebf7"/>
+  </g>
+  <!-- Avignon : le pont et ses quatre arches -->
+  <g class="lieu" id="avignon">
+    <g fill="#c6ab91"><rect x="0" y="300" width="330" height="170"/><rect x="60" y="250" width="50" height="60"/><rect x="180" y="235" width="55" height="80"/><rect x="285" y="265" width="42" height="60"/></g>
+    <rect y="440" width="1000" height="360" fill="#33457c"/>
+    <path fill="#d9c1a6" d="M300 376H672V470H652Q650 404 616 404Q582 404 580 470H562Q560 404 526 404Q492 404 490 470H472Q470 404 436 404Q402 404 400 470H382Q380 404 346 404Q312 404 310 470H300Z"/>
+    <rect x="300" y="368" width="372" height="9" fill="#fff"/>
+    <g class="lampe"><circle cx="320" cy="360" r="6"/><circle cx="391" cy="360" r="6"/><circle cx="481" cy="360" r="6"/><circle cx="571" cy="360" r="6"/><circle cx="660" cy="360" r="6"/><rect x="200" y="260" width="13" height="20"/><rect x="78" y="272" width="13" height="18"/></g>
+  </g>
+  <g id="traineau"><g id="flotte">
+    <g id="ballon"><path d="M-46 -72L-34 -18M30 -72L22 -18" stroke="#fdf4e3" stroke-width="2.5"/><path d="M-8 -190C-90 -190 -86 -108 -42 -70H26C70 -108 74 -190 -8 -190Z" fill="#b3262e"/><path d="M-8 -190C-40 -180 -40 -110 -22 -70H6C24 -110 24 -180 -8 -190Z" fill="#f0bd55"/></g>
+    <circle cx="-42" cy="-24" r="24" fill="#8a6844"/><path d="M-50 -45Q-42 -58 -32 -46" stroke="#8a6844" stroke-width="8" fill="none"/>
+    <path d="M-14 0Q-14 -36 8 -36T28 0Z" fill="#c9303a"/><circle cx="8" cy="-44" r="13" fill="#f4c7a4"/><path d="M-5 -42Q8 -14 21 -42Q8 -34 -5 -42Z" fill="#fff"/><path d="M-6 -50Q4 -78 -14 -76Q16 -84 22 -50Z" fill="#c9303a"/><rect x="-8" y="-54" width="32" height="7" rx="3" fill="#fff"/><circle cx="-14" cy="-75" r="5" fill="#fff"/>
+    <path d="M-76 -26Q-72 24 -34 24H30Q50 24 50 -16H36Q30 0 10 0H-44Q-56 -2 -60 -28Z" fill="#8d1b25"/>
+    <path d="M-68 38H40Q62 38 60 20M-40 24V38M22 24V38" stroke="#f0bd55" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M48 -6L92 -4" stroke="#f0bd55" stroke-width="3"/>
+    <g id="renne"><g stroke="#7a5236" stroke-width="7" stroke-linecap="round"><path d="M88 6V38M100 6V38M126 6V38M136 6V38"/></g><ellipse cx="112" cy="-2" rx="32" ry="16" fill="#8f6243"/><path d="M130 -8L142 -36L156 -30L146 2Z" fill="#8f6243"/><ellipse cx="155" cy="-36" rx="17" ry="10" fill="#8f6243"/><circle cx="171" cy="-36" r="5" fill="#e23b43"/><circle cx="157" cy="-39" r="2.2" fill="#1c1420"/><path d="M146 -44L138 -70M142 -57L128 -62M152 -45L156 -70M155 -58L168 -65" stroke="#e5cda6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M96 -15V12" stroke="#c9303a" stroke-width="7"/></g>
+  </g></g>
+</svg>
+<canvas id="neige" aria-hidden="true"></canvas>
+<div id="objet" aria-hidden="true"></div>
+<div id="bas"><div id="recit" class="cache" role="status"></div><div id="plateau" hidden></div></div>
+<button class="secret" id="sortir" aria-label="Revenir aux coulisses"></button>
+<button class="secret" id="secours" aria-label="Passer à la suite"></button>
+<section id="coulisses"><div>
+  <h1>Le traîneau en panne</h1>
+  <p>Prototype. On pose des objets sur le paquet, et le paysage de la tablette prend vie.</p>
+  <button id="demo">Essayer sans puces</button>
+  <details><summary>Jouer avec les vraies puces</summary><div>
+    <label for="code">Code du paquet, le même sur l'iPhone et la tablette</label>
+    <input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p>Dans Raccourcis, chaque puce utilise l'action « Obtenir le contenu de l'URL » avec son lien :</p>
+    <div id="liens"></div>
+    <button id="vrai">Lancer la scène</button>
+  </div></details>
+</div></section>
+<script>
+/* ===== HISTOIRE : textes à modifier librement ===== */
+const OBJETS={
+ boule:["🔴","Boule","La boule roule, fait trois tours, et ne sert à rien du tout."],
+ papillote:["🍬","Papillote","Le Père Noël l'a mangée. Il dit que ce n'est pas lui."],
+ clementine:["🍊","Clémentine","« Aïe, ma peau ! » proteste la clémentine. Ce n'était pas elle."],
+ pomme:["🌲","Pomme de pin","La pomme de pin boude. Elle voulait être une étoile."]
+};
+const ETAPES=[
+ {lieu:"ardeche",pos:[465,425,-9],bon:"boule",
+  texte:"Boum ! Le traîneau est tombé en Ardèche, au pays des frères Montgolfier. Quel objet bien rond pourrait le faire redécoller ?",
+  gagne:"Une montgolfière ! Tout le monde souffle avec elle…",vers:[465,300,0]},
+ {lieu:"avignon",pos:[430,328,0],bon:"papillote",
+  texte:"Avignon ! Mais le pont s'arrête au milieu du Rhône. Chantez-le tous ensemble, puis trouvez-moi : je viens de Lyon, on me déplie, et je cache un petit mot.",
+  gagne:"Le pont s'illumine. On danse, et le traîneau passe !",vers:[540,235,-8]},
+ {lieu:"village",pos:[455,425,0],bon:"clementine",
+  texte:"Votre village est là, mais le renne a trop faim. Il réclame quelque chose qui porte un manteau orange et qu'on déshabille à table.",
+  gagne:"Il a tout mangé, même la peau. Accrochez-vous…",vers:[600,170,-14]}
+];
+const FINAL="Merci ! Seul, je n'y serais jamais arrivé. Regardez autour de la table : le plus beau cadeau y est déjà assis.";
+/* ===== FIN DE L'HISTOIRE ===== */
+
+const $=i=>document.getElementById(i),attendre=ms=>new Promise(r=>setTimeout(r,ms));
+let etape=-1,occupe=false,partie=0,canal=null,ac=null,fete=false;
+
+function note(f,t,d=.6,v=.2,type="sine"){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);return o}
+const cloches=()=>[523,659,784,1047,1319].forEach((f,i)=>{note(f,i*.12,1);note(f*2.76,i*.12,.4,.04)});
+const oups=()=>{const o=note(330,.1,.5,.16,"triangle");if(o)o.frequency.exponentialRampToValueAtTime(110,ac.currentTime+.6)};
+const boum=()=>{const o=note(120,0,.7,.4);if(o)o.frequency.exponentialRampToValueAtTime(35,ac.currentTime+.6)};
+// « Jingle Bells » (1857)
+const air=()=>{let t=.2;for(const[f,d]of[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,3]]){note(f,t,.8);note(f*2.76,t,.3,.04);t+=d*.27}};
+
+function dire(t,rate=false){const r=$("recit");r.classList.add("cache");const p=partie;setTimeout(()=>{if(p!==partie)return;r.textContent=t;r.className=rate?"rate":""},350)}
+function lieu(n){document.querySelectorAll(".lieu").forEach(e=>e.classList.toggle("ici",e.id===n))}
+function placer([x,y,a],vite){if(x>450&&x<1000&&innerWidth<innerHeight)x=450;const t=$("traineau");t.style.transitionDuration=vite?"0s":"";t.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`;if(vite)t.getBoundingClientRect()}
+const illuminer=b=>{$("scene").classList.toggle("fete",b)};
+
+function veille(){partie++;etape=-1;occupe=false;fete=false;$("recit").className="cache";lieu("village");illuminer(true);placer([-300,120,0],true);$("ballon").classList.remove("gonfle");$("flotte").classList.remove("vol");$("renne").classList.remove("fatigue")}
+
+async function arriver(n){
+  const p=partie;occupe=true;etape=n;const e=ETAPES[n];
+  $("recit").classList.add("cache");$("ballon").classList.remove("gonfle");
+  illuminer(false);lieu(e.lieu);placer([-250,170,8],true);await attendre(500);if(p!==partie)return;
+  $("flotte").classList.add("vol");placer(e.pos);await attendre(2500);if(p!==partie)return;
+  $("flotte").classList.remove("vol");$("renne").classList.toggle("fatigue",n===2);
+  if(n===0)boum();dire(e.texte);await attendre(500);if(p===partie)occupe=false;
+}
+async function poser(id){
+  if(!OBJETS[id]||occupe)return;
+  const p=partie,o=$("objet");o.textContent=OBJETS[id][0];o.classList.remove("pose");o.getBoundingClientRect();o.classList.add("pose");
+  if(etape<0){occupe=true;cloches();await attendre(1300);if(p===partie)arriver(0);return}
+  if(etape>=ETAPES.length){cloches();return}
+  const e=ETAPES[etape];occupe=true;
+  if(id!==e.bon){
+    oups();await attendre(700);if(p!==partie)return;dire(OBJETS[id][2],true);
+    await attendre(3600);if(p!==partie)return;dire(e.texte);occupe=false;return;
+  }
+  cloches();await attendre(900);if(p!==partie)return;
+  dire(e.gagne);illuminer(true);$("renne").classList.remove("fatigue");
+  if(etape===0)$("ballon").classList.add("gonfle");
+  $("flotte").classList.add("vol");await attendre(1000);if(p!==partie)return;placer(e.vers);
+  await attendre(3400);if(p!==partie)return;
+  if(etape<ETAPES.length-1){placer([1300,60,-12]);await attendre(2000);if(p===partie)arriver(etape+1);return}
+  etape=ETAPES.length;fete=true;air();dire(FINAL);occupe=false;
+}
+
+function lancer(demo){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
+  if(canal){canal.close();canal=null}
+  veille();$("coulisses").hidden=true;$("plateau").hidden=!demo;
+  if(demo)dire("Le paysage dort. Pose un premier objet pour réveiller le paquet.");
+  else{canal=new EventSource("https://ntfy.sh/"+code()+"/sse");canal.onmessage=e=>{try{poser(JSON.parse(e.data).message.trim())}catch(x){}}}
+}
+const code=()=>$("code").value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+function liens(){
+  $("liens").innerHTML="";
+  for(const id in OBJETS){const d=document.createElement("div");d.className="lien";d.innerHTML=`<span>${OBJETS[id][0]} ${OBJETS[id][1]}</span><button>Copier</button>`;
+    const u=`https://ntfy.sh/${code()}/publish?message=${id}`,b=d.lastChild;b.setAttribute("aria-label","Copier le lien "+OBJETS[id][1]);
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(u);b.textContent="Copié"}catch(e){prompt("Copie ce lien :",u)}};$("liens").append(d)}
+  try{localStorage.setItem("traineau-code",code())}catch(e){}
+}
+let c0="";try{c0=localStorage.getItem("traineau-code")||""}catch(e){}
+if(!c0){const a="abcdefghjkmnpqrstuvwxyz23456789";c0="noel-"+[...crypto.getRandomValues(new Uint8Array(9))].map(n=>a[n%a.length]).join("")}
+$("code").value=c0;$("code").oninput=liens;liens();
+for(const id in OBJETS){const b=document.createElement("button");b.innerHTML=`<b>${OBJETS[id][0]}</b>${OBJETS[id][1]}`;b.onclick=()=>poser(id);$("plateau").append(b)}
+$("demo").onclick=()=>lancer(true);$("vrai").onclick=()=>{if(code())lancer(false)};
+$("sortir").onclick=()=>{if(canal){canal.close();canal=null}veille();$("coulisses").hidden=false};
+$("secours").onclick=()=>poser(etape>=0&&etape<ETAPES.length?ETAPES[etape].bon:"boule");
+
+for(let i=0;i<70;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","circle");s.setAttribute("cx",Math.random()*1000);s.setAttribute("cy",Math.random()*300);s.setAttribute("r",.6+Math.random()*1.5);$("etoiles").append(s)}
+{const c=$("neige"),x=c.getContext("2d"),f=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.0006+Math.random()*.0014}));
+ const t=()=>{c.width=innerWidth;c.height=innerHeight};t();addEventListener("resize",t);
+ const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ (function d(){x.clearRect(0,0,c.width,c.height);x.fillStyle=fete?"#ffd56b":"#fffc";for(const p of f){p.y+=p.v*(fete?2.5:1);if(p.y>1.02){p.y=-.02;p.x=Math.random()}x.beginPath();x.arc(p.x*c.width+Math.sin(p.y*9+p.r*5)*12,p.y*c.height,p.r*(fete?1.6:1),0,7);x.fill()}if(!calme)requestAnimationFrame(d)})()}
+veille();
+</script>
+</body>
+</html>
