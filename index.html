@@ -97,6 +97,7 @@ input{font:inherit;width:100%;min-height:50px;border:0;border-radius:7px;padding
 <section id="coulisses"><div>
   <h1>Le traîneau en panne</h1>
   <p>Prototype. On pose des objets sur le paquet, et le paysage de la tablette prend vie.</p>
+  <button id="direct" hidden>Lancer avec les puces</button>
   <button id="demo">Essayer sans puces</button>
   <details><summary>Jouer avec les vraies puces</summary><div>
     <label for="code">Code du paquet, le même sur l'iPhone et la tablette</label>
@@ -178,7 +179,7 @@ function lancer(demo){
   if(canal){canal.close();canal=null}
   veille();$("coulisses").hidden=true;$("plateau").hidden=!demo;
   if(demo)dire("Le paysage dort. Pose un premier objet pour réveiller le paquet.");
-  else{canal=new EventSource("https://ntfy.sh/"+code()+"/sse");canal.onmessage=e=>{try{poser(JSON.parse(e.data).message.trim())}catch(x){}}}
+  else{canal=new EventSource("https://ntfy.sh/"+code()+"/sse");let relie=false;canal.onopen=()=>{if(relie||etape>=0)return;relie=true;const p=partie;dire("Le paquet est prêt. Posez un premier objet.");setTimeout(()=>{if(p===partie&&etape<0&&!occupe)$("recit").classList.add("cache")},8000)};canal.onmessage=e=>{try{poser(JSON.parse(e.data).message.trim())}catch(x){}}}
 }
 const code=()=>$("code").value.toLowerCase().replace(/[^a-z0-9-]/g,"");
 function liens(){
@@ -189,10 +190,11 @@ function liens(){
   try{localStorage.setItem("traineau-code",code())}catch(e){}
 }
 let c0="";try{c0=localStorage.getItem("traineau-code")||""}catch(e){}
+const recu=(new URLSearchParams(location.search).get("code")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,64);if(recu){c0=recu;$("direct").hidden=false}
 if(!c0){const a="abcdefghjkmnpqrstuvwxyz23456789";c0="noel-"+[...crypto.getRandomValues(new Uint8Array(9))].map(n=>a[n%a.length]).join("")}
 $("code").value=c0;$("code").oninput=liens;liens();
 for(const id in OBJETS){const b=document.createElement("button");b.innerHTML=`<b>${OBJETS[id][0]}</b>${OBJETS[id][1]}`;b.onclick=()=>poser(id);$("plateau").append(b)}
-$("demo").onclick=()=>lancer(true);$("vrai").onclick=()=>{if(code())lancer(false)};
+$("direct").onclick=()=>lancer(false);$("demo").onclick=()=>lancer(true);$("vrai").onclick=()=>{if(code())lancer(false)};
 $("sortir").onclick=()=>{if(canal){canal.close();canal=null}veille();$("coulisses").hidden=false};
 $("secours").onclick=()=>poser(etape>=0&&etape<ETAPES.length?ETAPES[etape].bon:"boule");
 
