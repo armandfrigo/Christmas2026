@@ -46,7 +46,7 @@ details>div{display:flex;flex-direction:column;gap:12px}
 input{font:inherit;width:100%;min-height:50px;border:0;border-radius:7px;padding:8px 14px;background:#fdf4e3;color:#2a2036;-webkit-user-select:text;user-select:text}
 .lien{display:flex;align-items:center;gap:10px}.lien span{flex:1}
 .lien button{background:transparent;border:1px solid #ffffff77}
-.secret{position:fixed;width:80px;height:80px;top:0;background:transparent;border:0;opacity:0}
+.secret{touch-action:none;-webkit-touch-callout:none;position:fixed;width:80px;height:80px;top:0;background:transparent;border:0;opacity:0}
 #sortir{left:0}#secours{right:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#flotte.vol{animation:none}}
@@ -199,7 +199,13 @@ if(!c0){const a="abcdefghjkmnpqrstuvwxyz23456789";c0="noel-"+[...crypto.getRando
 $("code").value=c0;$("code").oninput=liens;liens();
 for(const id in OBJETS){const b=document.createElement("button");b.innerHTML=`<b>${OBJETS[id][0]}</b>${OBJETS[id][1]}`;b.onclick=()=>poser(id);$("plateau").append(b)}
 $("direct").onclick=()=>lancer(false);$("demo").onclick=()=>lancer(true);$("vrai").onclick=()=>{if(code())lancer(false)};
-$("sortir").onclick=()=>{if(canal){canal.close();canal=null}veille();$("coulisses").hidden=false};
+// Appui d'une seconde, pour qu'un doigt d'enfant n'arrête pas l'histoire
+let appui;const relacher=()=>clearTimeout(appui);
+$("sortir").onpointerdown=()=>{relacher();appui=setTimeout(quitter,1000)};
+$("sortir").onpointerup=$("sortir").onpointerleave=$("sortir").onpointercancel=relacher;
+$("sortir").oncontextmenu=e=>e.preventDefault();
+$("sortir").onkeydown=e=>{if(e.key==="Enter")quitter()};
+const quitter=()=>{try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){const q=x.call(document);if(q&&q.catch)q.catch(()=>{})}}catch(e){}if(canal){canal.close();canal=null}veille();$("coulisses").hidden=false};
 $("secours").onclick=()=>poser(etape>=0&&etape<ETAPES.length?ETAPES[etape].bon:"boule");
 
 for(let i=0;i<70;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","circle");s.setAttribute("cx",Math.random()*1000);s.setAttribute("cy",Math.random()*300);s.setAttribute("r",.6+Math.random()*1.5);$("etoiles").append(s)}
