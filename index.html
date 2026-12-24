@@ -52,7 +52,7 @@ h2{margin:0;font-size:clamp(22px,3.2vw,36px);line-height:1.2;text-wrap:balance}
 .choix .bon{background:#1c6b45;border-color:#7be0a4}.choix .faux{background:#7a2430;border-color:#ff9c92}
 .verdict{font-size:clamp(20px,2.7vw,30px);line-height:1.25;color:#a9f5c6}.verdict.rate{color:#ffc27d}
 .plus{font-size:clamp(17px,2vw,22px)}.plus b{color:#ffd56b}
-.boite>button{align-self:flex-end;min-width:180px;font-size:20px}
+.suite{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}.suite button{min-width:150px;font-size:20px}
 #jeu.tableau{padding-top:25vh}#jeu.tableau>:first-child{margin-top:0}
 .titre{font-size:clamp(18px,2.3vw,27px);line-height:1.25;text-wrap:balance;text-shadow:0 2px 10px #000c}
 .indices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1160px}
@@ -527,7 +527,7 @@ function question(){occupe=false;taire();const o=OBJETS[jeu.objet],Q=QUESTIONS[j
  Q.r.forEach((t,j)=>{const b=el("button","","",el("b","","ABC"[j]),el("span","",t));b.onclick=()=>{if(jeu.rep!==null||jeu.q!==i)return;garderJeu({rep:j});j===Q.b?son.cloches():son.oups();reponse()};liste.append(b)});
  function reponse(){[...liste.children].forEach((b,j)=>{b.disabled=true;if(j===Q.b)b.classList.add("bon");else if(j===jeu.rep)b.classList.add("faux");else b.hidden=true});
   const juste=jeu.rep===Q.b;boite.append(el("p","verdict"+(juste?"":" rate"),Q.t[jeu.rep]));if(Q.plus)boite.append(el("p","plus","",el("b","","Le plus : "),fr(Q.plus)));
-  const dernier=!o||i>=o.a;const b=bouton(dernier&&o&&o.morceau?"Gagner le morceau":"Continuer",()=>suivant(i));boite.append(b);requestAnimationFrame(()=>b.scrollIntoView({block:"nearest",behavior:"smooth"}))}
+  const dernier=!o||i>=o.a;const b=bouton(dernier&&o&&o.morceau?"Gagner le morceau":"Continuer",()=>suivant(i)),re=bouton("Rejouer",()=>{if(occupe||jeu.phase!=="q"||jeu.q!==i)return;garderJeu({rep:null});question()},"second");boite.append(el("div","suite","",re,b));requestAnimationFrame(()=>b.scrollIntoView({block:"nearest",behavior:"smooth"}))}
  panneau("milieu",boite);if(jeu.rep!==null)reponse()}
 function suivant(i){if(occupe||jeu.phase!=="q"||jeu.q!==i||jeu.rep===null)return;const id=jeu.objet,o=OBJETS[id];
  if(!o){garderJeu({phase:"fin"});return final()}
